@@ -95,6 +95,19 @@ body[data-view="online"] .filters #f-reg{display:none}
 .perm .lede2{margin:0 0 14px;color:var(--muted);max-width:60ch}
 body[data-view="tried"] .on, body[data-view="tried"] .off, body[data-view="tried"] .filters{display:none}
 body[data-view="offline"] .tried, body[data-view="online"] .tried{display:none}
+body[data-view="groups"] .on, body[data-view="groups"] .off, body[data-view="groups"] .filters, body[data-view="groups"] header .lede{display:none}
+.groups{display:none;padding-top:24px} body[data-view="groups"] .groups{display:block}
+.groups .lede2{margin:0 0 6px;color:var(--muted);max-width:60ch}
+.groups .gfilter{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+.groups section{padding-block:24px 4px}
+.groups ul{list-style:none;padding:0;margin:8px 0 0}
+.groups li{padding-block:12px;border-top:1px solid var(--line)}
+.groups li:first-child{border-top:0}
+.groups li a{color:var(--ink);font-weight:600;font-size:17px;line-height:1.3;text-decoration:none;border-bottom:1px solid var(--line)}
+.groups li a:hover{border-color:var(--accent)}
+.groups li .facts{margin-top:4px}
+.groups li .facts .place{font-weight:600;color:var(--accent-ink)}
+.groups .none{color:var(--muted);margin:8px 0 0}
 .tried{padding-top:24px}
 .tried .lede2{margin:0 0 6px;color:var(--muted);max-width:60ch}
 .rev{margin-top:28px;padding:22px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
@@ -130,7 +143,7 @@ header{padding-top:72px}
     <p><b>Dám vám vědět, když na web přidám akce na další týden nebo když přidám nový kraj.</b> Jednou týdně, víc ne.</p>
     <div class="row"><input type="email" name="email" required autocomplete="email" placeholder="váš e-mail" aria-label="Váš e-mail"><button type="submit">Chci upozornění</button></div>
   </form>
-  <div class="tabs" id="tabs"><button data-v="offline" aria-pressed="true">Kam vyrazit</button><button data-v="online" aria-pressed="false">Online na učení</button><button data-v="tried" aria-pressed="false" hidden>Vyzkoušeno</button></div>
+  <div class="tabs" id="tabs"><button data-v="offline" aria-pressed="true">Kam vyrazit</button><button data-v="online" aria-pressed="false">Online na učení</button><button data-v="groups" aria-pressed="false">Skupiny domškoláků</button><button data-v="tried" aria-pressed="false" hidden>Vyzkoušeno</button></div>
   <p class="meta off">Období 30. 11. – 13. 12. 2026 · sestaveno 28. 11. 2026</p>
 </header>
 
@@ -170,6 +183,15 @@ header{padding-top:72px}
   <h2>Online na učení</h2>
   <p class="lede2">Bezplatné weby, aplikace a kanály na YouTube, které se dají používat hned, bez registrace nebo s bezplatným základem. Tipy z archivu autorky. Filtr podle věku a předmětu je nahoře.</p>
   <ul id="online-list"></ul>
+</section>
+
+<!-- Skupiny domškoláků na Facebooku – při aktualizaci obsahu nemazat -->
+<section class="groups" id="groups">
+  <p class="lede2">Facebookové skupiny domškoláků podle krajů. U každé je počet členů a kolik příspěvků v ní přibylo za poslední měsíc. Nechávám tu i tiché skupiny, někdy stačí, aby tam někdo napsal první.</p>
+  <p class="meta">Stav k 5. 12. 2026 · 53 místních a 27 celostátních skupin · do soukromých je potřeba požádat o přijetí</p>
+  <div class="gfilter" id="g-filter" role="group" aria-label="Kraj"></div>
+  <div id="groups-list"></div>
+  <p class="report"><b>Chybí tu vaše skupina?</b> <a href="https://docs.google.com/forms/d/e/1FAIpQLScYmnWc5ER7LDlcCFwQgwItCm6kAgFmJUB8CsoPkq3SlUa39A/viewform" target="_blank" rel="noopener">Napište mi ji přes krátký formulář</a> a doplním ji.</p>
 </section>
 
 <section class="tried" id="tried">
@@ -450,6 +472,92 @@ const WEEKS = [
  ]}
 ];
 
+// Skupiny domškoláků na Facebooku – ruční seznam, nedělní úkol „Kam vyrazit“ ho nepřepisuje.
+// k kraj, o oblast, n název, u odkaz, c členů, p příspěvků za poslední měsíc, v:1 veřejná (jinak soukromá)
+const GROUPS = [
+ {k:"Praha",o:"Praha",n:"Domškoláci z Prahy",u:"https://www.facebook.com/groups/1913716408937684",c:2700,p:27},
+ {k:"Praha",o:"Praha",n:"Setkávání domškoláků Praha",u:"https://www.facebook.com/groups/324876474754397",c:698,p:3},
+ {k:"Praha",o:"Praha",n:"Prague Homeschooling, World Schooling, and Unschooling (anglicky)",u:"https://www.facebook.com/groups/207940455980771",c:1500,p:17},
+ {k:"Praha",o:"Praha a okolí",n:"Akčňáci Domškoláci Praha a okolí",u:"https://www.facebook.com/groups/996281788004881",c:231,p:1},
+ {k:"Praha",o:"Praha 2 (3, 4, 10)",n:"Domškoláci Praha 2 (a blízké okolí 3, 4, 10)",u:"https://www.facebook.com/groups/904408845373946",c:48,p:1},
+ {k:"Praha",o:"Praha 7",n:"Domškoláci Praha 7 a okolí",u:"https://www.facebook.com/groups/756675310001291",c:61,p:26},
+ {k:"Praha",o:"Praha 9",n:"Domškoláci a školní alternativy Praha 9",u:"https://www.facebook.com/groups/2207516403505206",c:35,p:6,v:1},
+ {k:"Praha",o:"Praha 11",n:"Domškoláci z Prahy 11 a okolí",u:"https://www.facebook.com/groups/531406187537836",c:158,p:8},
+ {k:"Středočeský",o:"Benešovsko",n:"Domškoláci Benešov a okolí",u:"https://www.facebook.com/groups/473212261652952",c:99,p:4},
+ {k:"Středočeský",o:"Berounsko",n:"Domácí vzdělávání a unschooling Beroun a okolí",u:"https://www.facebook.com/groups/233874359244190",c:566,p:20},
+ {k:"Středočeský",o:"Brandýs nad Labem",n:"DOMŠKOLÁCI Brandýs nad Labem a okolí",u:"https://www.facebook.com/groups/476142052940557",c:373,p:14},
+ {k:"Středočeský",o:"Neratovice",n:"Domškoláci a komunitní vzdělávání Neratovice a okolí",u:"https://www.facebook.com/groups/1673392690496606",c:36,p:4,v:1},
+ {k:"Středočeský",o:"Kolín, Kutná Hora, Čáslav",n:"Domškoláci Kolín, Kutná Hora, Čáslav a okolí",u:"https://www.facebook.com/groups/2493191090734090",c:500,p:20},
+ {k:"Středočeský",o:"Kladensko, Rakovnicko",n:"Domácí a komunitní vzdělávání - Kladensko a Rakovnicko",u:"https://www.facebook.com/groups/345079809263295",c:373,p:2},
+ {k:"Středočeský",o:"Dobříšsko",n:"Alternativní vzdělávání Dobříšsko",u:"https://www.facebook.com/groups/1064723837518064",c:440,p:8,v:1},
+ {k:"Středočeský",o:"Praha-západ",n:"Domškoláci Praha Západ",u:"https://www.facebook.com/groups/domaciakomunitnivzdelavaniprahazapad",c:93,p:0},
+ {k:"Jihočeský",o:"České Budějovice",n:"Domácí vzdělávání České Budějovice",u:"https://www.facebook.com/groups/1503626963199994",c:477,p:12,v:1},
+ {k:"Jihočeský",o:"České Budějovice",n:"Domškoláci a komunitní skupiny České Budějovice a okolí",u:"https://www.facebook.com/groups/2646721665577194",c:273,p:5},
+ {k:"Jihočeský",o:"jižní Čechy",n:"Učíme se svobodně - jižní Čechy",u:"https://www.facebook.com/groups/631037614867686",c:365,p:5},
+ {k:"Plzeňský",o:"Plzeň",n:"Plzeňské domácí a komunitní vzdělávání",u:"https://www.facebook.com/groups/442608142518758",c:822,p:8},
+ {k:"Plzeňský",o:"Plzeň",n:"Domškoláci Plzeň",u:"https://www.facebook.com/groups/342409666314590",c:257,p:0},
+ {k:"Ústecký",o:"Ústí nad Labem",n:"Domškoláci z Ústí a okolí",u:"https://www.facebook.com/groups/522188949314485",c:255,p:2},
+ {k:"Liberecký",o:"Liberecko",n:"Domácí a komunitní vzdělávání Liberecko",u:"https://www.facebook.com/groups/507389519790166",c:220,p:8},
+ {k:"Liberecký",o:"Liberec",n:"Domškoláci Liberec",u:"https://www.facebook.com/groups/602056325096600",c:69,p:0},
+ {k:"Liberecký",o:"Libštát (Semilsko)",n:"Komunitní vzdělávání u Šneka v Libštátě",u:"https://www.facebook.com/groups/2002970606543034",c:107,p:3},
+ {k:"Královéhradecký",o:"východní Čechy",n:"Domškoláci východních Čech",u:"https://www.facebook.com/groups/942558299236450",c:1600,p:44},
+ {k:"Pardubický",o:"východní Čechy",n:"Domškoláci východních Čech",u:"https://www.facebook.com/groups/942558299236450",c:1600,p:44},
+ {k:"Královéhradecký",o:"Hradec Králové",n:"Spolek rodičů domškoláků v Hradci Králové",u:"https://www.facebook.com/groups/1414317542886290",c:369,p:12},
+ {k:"Královéhradecký",o:"Hradec Králové",n:"Spolek domškoláků Hradce Králové – akce a události",u:"https://www.facebook.com/groups/10051420498313739",c:120,p:7},
+ {k:"Královéhradecký",o:"Náchodsko",n:"Domácí a komunitní vzdělávání - Náchod a okolí",u:"https://www.facebook.com/groups/1966881246918017",c:287,p:4},
+ {k:"Královéhradecký",o:"Jičínsko",n:"Domškoláci Jičínsko",u:"https://www.facebook.com/groups/3419614618100006",c:89,p:3},
+ {k:"Pardubický",o:"Lanškroun",n:"Domškoláci Lanškroun a okolí",u:"https://www.facebook.com/groups/1931682537752388",c:23,p:0,v:1},
+ {k:"Vysočina",o:"Humpolec",n:"SVOBODNÉ a SEBEŘÍZENÉ DOMÁCÍ VZDĚLÁVÁNÍ - VYSOČINA - Humpolec a okolí",u:"https://www.facebook.com/groups/252407960299732",c:813,p:4},
+ {k:"Vysočina",o:"Vysočina",n:"Svobodné děti v pohybu Vysočina – Místo pro přátelství a IV",u:"https://www.facebook.com/groups/1596770254782761",c:280,p:9},
+ {k:"Vysočina",o:"Havlíčkův Brod",n:"Domškoláci Havlíčkův Brod a okolí",u:"https://www.facebook.com/groups/108062790049817",c:165,p:6},
+ {k:"Vysočina",o:"Třebíč",n:"Komunitní vzdělávání Třebíč – domškoláci spolu",u:"https://www.facebook.com/groups/498371431381500",c:148,p:2},
+ {k:"Jihomoravský",o:"Brno",n:"Domaci a komunitni vzdelavani v Brne",u:"https://www.facebook.com/groups/169734073536333",c:1800,p:46},
+ {k:"Jihomoravský",o:"Brno",n:"Unschooling Brno - sebeřízené svobodné vzdělávání",u:"https://www.facebook.com/groups/810627133308724",c:380,p:5},
+ {k:"Jihomoravský",o:"Brno-Líšeň",n:"Domoškoláci Líšeň",u:"https://www.facebook.com/groups/3432819756815110",c:30,p:10},
+ {k:"Jihomoravský",o:"Brno – Znojmo",n:"Společné domácí a komunitní vzdělávání od Brna po Znojmo",u:"https://www.facebook.com/groups/1812521702361779",c:962,p:5},
+ {k:"Jihomoravský",o:"Moravský kras (Blanensko)",n:"Domškoláci Moravský kras",u:"https://www.facebook.com/groups/1994071547418713",c:434,p:18},
+ {k:"Jihomoravský",o:"Boskovicko",n:"Domškoláci na Boskovicku",u:"https://www.facebook.com/groups/2820072191719714",c:12,p:1},
+ {k:"Jihomoravský",o:"Hodonínsko",n:"Domácí, svobodné, sebeřízené vzdělávání a unschooling Hodonínsko",u:"https://www.facebook.com/groups/1744357439556756",c:52,p:2},
+ {k:"Olomoucký",o:"Olomouc",n:"Domácí a komunitní vzdělávání Olomouc",u:"https://www.facebook.com/groups/199003190743758",c:757,p:19},
+ {k:"Olomoucký",o:"Olomouc",n:"Domškoláci v Olomouci",u:"https://www.facebook.com/groups/307037413837658",c:399,p:24},
+ {k:"Olomoucký",o:"Šumperk, Zábřeh",n:"Domškoláci Šumperk, Zábřeh a okolí",u:"https://www.facebook.com/groups/128224121768194",c:332,p:22,v:1},
+ {k:"Zlínský",o:"Kroměříž, Zlín, Uherské Hradiště a okolí",n:"Domškoláci Kroměříž, Vyškov, Hulín, Uh. Hradiště, Zlín, Přerov, Holešov, Otrokovice",u:"https://www.facebook.com/groups/1368643747138281",c:194,p:13,v:1},
+ {k:"Zlínský",o:"Zlínský kraj",n:"Domácí vzdělávání - Zlínský kraj - propojení",u:"https://www.facebook.com/groups/1956774554934402",c:125,p:0},
+ {k:"Zlínský",o:"Uherské Hradiště",n:"Domškoláci Uherské Hradiště a okolí",u:"https://www.facebook.com/groups/2071041807021523",c:14,p:0,v:1},
+ {k:"Moravskoslezský",o:"Ostrava",n:"Domškoláci, Ostrava a okolí",u:"https://www.facebook.com/groups/ivostrava",c:853,p:22},
+ {k:"Moravskoslezský",o:"Ostrava",n:"BAZAR Domškoláci Ostrava a okolí",u:"https://www.facebook.com/groups/718486000068686",c:36,p:0},
+ {k:"Moravskoslezský",o:"Opava",n:"Domškoláci Opava a okolí",u:"https://www.facebook.com/groups/371307870018646",c:91,p:0},
+ {k:"Moravskoslezský",o:"Kopřivnice",n:"Domškoláci Kopřivnice a okolí",u:"https://www.facebook.com/groups/440272591707453",c:45,p:0,v:1},
+ {k:"Moravskoslezský",o:"Frýdek-Místek",n:"Domškoláci Frýdek-Místek",u:"https://www.facebook.com/groups/482936204618990",c:6,p:0,v:1},
+ {k:"Celostátní",o:"",n:"Domácí, svobodné, komunitní vzdělávání a unschooling",u:"https://www.facebook.com/groups/dskvu",c:12000,p:134},
+ {k:"Celostátní",o:"",n:"Žijeme bez školy",u:"https://www.facebook.com/groups/zijemebezskoly",c:8500,p:5},
+ {k:"Celostátní",o:"",n:"Domácí a komunitní vzdělávání bez podmínek",u:"https://www.facebook.com/groups/264183938759063",c:4700,p:59},
+ {k:"Celostátní",o:"",n:"Svobodné vzdělávání",u:"https://www.facebook.com/groups/svobodnevzdelavani",c:4400,p:9},
+ {k:"Celostátní",o:"odkazy a materiály",n:"Prima odkazy (nejen) pro domácí vzdělávání",u:"https://www.facebook.com/groups/526379288214417",c:3500,p:178,v:1},
+ {k:"Celostátní",o:"",n:"Domškoláci k sobě",u:"https://www.facebook.com/groups/402094898398438",c:3300,p:262,v:1},
+ {k:"Celostátní",o:"",n:"Klub MALého STROMu - inspirace pro přirozené, domácí a komunitní vzdělávání",u:"https://www.facebook.com/groups/klubmalehostromu",c:2200,p:3},
+ {k:"Celostátní",o:"",n:"Domškola, Samovzdělávání, Unschooling a dětské skupiny",u:"https://www.facebook.com/groups/601636035307965",c:2100,p:214,v:1},
+ {k:"Celostátní",o:"materiály",n:"Učit nebo neučit | Domácí škola a jiné alternativy | Vzdělávací materiály",u:"https://www.facebook.com/groups/ucitneboneucit.skupina",c:2100,p:7},
+ {k:"Celostátní",o:"akce",n:"Akce pro domškolácké rodiny",u:"https://www.facebook.com/groups/803164034639458",c:1900,p:35},
+ {k:"Celostátní",o:"tipy",n:"Domácí vzdělávání - tipy a inspirace",u:"https://www.facebook.com/groups/812969302226040",c:1900,p:3},
+ {k:"Celostátní",o:"",n:"Domácí vzdělávání",u:"https://www.facebook.com/groups/495888488884164",c:1700,p:11},
+ {k:"Celostátní",o:"",n:"Domškoláci - učíme děti doma",u:"https://www.facebook.com/groups/1093474160741853",c:1600,p:9},
+ {k:"Celostátní",o:"2. stupeň",n:"Domškoláci DRUHOSTUPŇÁCI",u:"https://www.facebook.com/groups/785433522713574",c:1500,p:30},
+ {k:"Celostátní",o:"",n:"Domácí vzdělávání",u:"https://www.facebook.com/groups/198003140923983",c:1500,p:23,v:1},
+ {k:"Celostátní",o:"unschooling",n:"Co se můj unschooler učí, když...",u:"https://www.facebook.com/groups/unschooleri",c:1400,p:0},
+ {k:"Celostátní",o:"cestování",n:"Domškoláci na cestách",u:"https://www.facebook.com/groups/937870966260612",c:904,p:2},
+ {k:"Celostátní",o:"",n:"Domškoláci",u:"https://www.facebook.com/groups/770351393019611",c:817,p:5},
+ {k:"Celostátní",o:"online kontakt dětí",n:"Domškoláci a všechny děti, které chtějí být v (online) kontaktu",u:"https://www.facebook.com/groups/749455893872451",c:773,p:46,v:1},
+ {k:"Celostátní",o:"",n:"Domácím vzděláváním společně",u:"https://www.facebook.com/groups/domacimvzdelavanimspolecne",c:714,p:12},
+ {k:"Celostátní",o:"bazar",n:"Domškolácký bazar čili e-Blešák pro rodiče domácích školáků",u:"https://www.facebook.com/groups/331574714530782",c:418,p:6,v:1},
+ {k:"Celostátní",o:"ročník",n:"Domškoláci čtvrťáci 2023/2024",u:"https://www.facebook.com/groups/572435333657167",c:342,p:2},
+ {k:"Celostátní",o:"střední škola",n:"Domškoláci STŘEDOŠKOLÁCI",u:"https://www.facebook.com/groups/1371257391185290",c:301,p:0},
+ {k:"Celostátní",o:"speciální vzdělávací potřeby",n:"Domácí vzdělávání dětí se speciálními vzdělávacími potřebami",u:"https://www.facebook.com/groups/1202324400891419",c:183,p:0},
+ {k:"Celostátní",o:"sebeřízené vzdělávání",n:"Příznivci sebeřízeného vzdělávání",u:"https://www.facebook.com/groups/1086742648686567",c:57,p:4},
+ {k:"Celostátní",o:"deskovky",n:"Domškoláci deskovkáři",u:"https://www.facebook.com/groups/233603202822980",c:35,p:0},
+ {k:"Celostátní",o:"náhradní rodinná péče",n:"Domškoláci v NRP",u:"https://www.facebook.com/groups/domskolacivnrp",c:18,p:2},
+];
+
 const ONLINE = [
  {n:"Matika.in",u:"https://www.matika.in/cs/",w:"Úlohy podle Hejného metody po ročnících, online i k tisku",a:[6,15],s:"Matematika a logika"},
  {n:"Khan Academy česky",u:"https://cs.khanacademy.org/",w:"Videa a cvičení",a:[6,19],s:"Matematika a logika"},
@@ -610,6 +718,24 @@ document.getElementById("f-subj").addEventListener("click",e=>{const b=e.target.
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button"); if(b){view=b.dataset.v; try{localStorage.setItem("kam-view",view);}catch(e){} renderOnline(); window.scrollTo(0,0);}});
 document.getElementById("f-age").addEventListener("click",renderOnline);
 document.getElementById("free-only").addEventListener("click",renderOnline);
+// Záložka „Skupiny domškoláků“
+const KRAJE=["Praha","Středočeský","Jihočeský","Plzeňský","Karlovarský","Ústecký","Liberecký","Královéhradecký","Pardubický","Vysočina","Jihomoravský","Olomoucký","Zlínský","Moravskoslezský","Celostátní"];
+let gk="vše";
+function gNum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0"); }
+function gMembers(n){ const m=n%100, j=n%10; return gNum(n)+" "+(n===1?"člen":(j>=2&&j<=4&&!(m>=12&&m<=14)?"členové":"členů")); }
+function gPosts(n){ if(!n) return "za poslední měsíc bez příspěvku"; return n+" "+(n===1?"příspěvek":(n>=2&&n<=4?"příspěvky":"příspěvků"))+" za poslední měsíc"; }
+function renderGroups(){
+  document.getElementById("g-filter").innerHTML=["vše",...KRAJE].map(k=>`<button class="chip" data-v="${k}" aria-pressed="${k===gk}">${k==="Celostátní"?"celostátní":k}</button>`).join("");
+  document.getElementById("groups-list").innerHTML=KRAJE.filter(k=>gk==="vše"||k===gk).map(k=>{
+    const list=GROUPS.filter(g=>g.k===k).sort((a,b)=>b.p-a.p||b.c-a.c);
+    const title=k==="Celostátní"?"Celostátní skupiny":(k==="Praha"||k==="Vysočina"?k:k+" kraj");
+    const body=list.length ? "<ul>"+list.map(g=>`<li><a href="${g.u}" target="_blank" rel="noopener">${g.n}</a><div class="facts">${g.o?`<span class="place">${g.o}</span>`:""}<span>${gMembers(g.c)}</span><span>${gPosts(g.p)}</span><span>${g.v?"veřejná":"soukromá"}</span></div></li>`).join("")+"</ul>"
+      : `<p class="none">Tady jsem zatím žádnou skupinu nenašla. Jestli o nějaké víte, napište mi přes formulář dole.</p>`;
+    return `<section><h2>${title}</h2>${body}</section>`;
+  }).join("");
+}
+document.getElementById("g-filter").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(b){gk=b.dataset.v; renderGroups();}});
+renderGroups();
 renderOnline();
 </script>
 <!-- Měření návštěvnosti (GoatCounter, bez cookies) – při aktualizaci obsahu nemazat -->

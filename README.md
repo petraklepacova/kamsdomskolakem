@@ -16,3 +16,7 @@ Akce, kterou Petra dodá sama (mimo nedělní sběr), se do pole `WEEKS` v `inde
 - `e:"RRRR-MM-DD"` – poslední den akce
 
 Nedělní úkol „Kam vyrazit“ takové položky při přepisu pole `WEEKS` zachovává, dokud datum `e` neuplyne. Bez těchto polí by ručně přidaná akce při dalším běhu zmizela.
+
+## Skupiny domškoláků
+
+Záložka „Skupiny domškoláků“ čte pole `GROUPS` v `index.html` (facebookové skupiny podle krajů, počty členů a příspěvků za měsíc). Seznam je sestavený ručně k datu uvedenému nad ním; nedělní úkol „Kam vyrazit“ ho nepřepisuje a nesmí ho mazat.
