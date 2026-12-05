@@ -143,7 +143,7 @@ header{padding-top:72px}
     <p><b>Dám vám vědět, když na web přidám akce na další týden nebo když přidám nový kraj.</b> Jednou týdně, víc ne.</p>
     <div class="row"><input type="email" name="email" required autocomplete="email" placeholder="váš e-mail" aria-label="Váš e-mail"><button type="submit">Chci upozornění</button></div>
   </form>
-  <div class="tabs" id="tabs"><button data-v="offline" aria-pressed="true">Kam vyrazit</button><button data-v="online" aria-pressed="false">Online na učení</button><button data-v="groups" aria-pressed="false">Skupiny domškoláků</button><button data-v="tried" aria-pressed="false" hidden>Vyzkoušeno</button></div>
+  <div class="tabs" id="tabs"><button data-v="offline" aria-pressed="true">Kam vyrazit</button><button data-v="online" aria-pressed="false">Online na učení</button><button data-v="groups" aria-pressed="false">Domškolácké FB skupiny</button><button data-v="tried" aria-pressed="false" hidden>Vyzkoušeno</button></div>
   <p class="meta off">Období 30. 11. – 13. 12. 2026 · sestaveno 28. 11. 2026</p>
 </header>
 
@@ -185,7 +185,7 @@ header{padding-top:72px}
   <ul id="online-list"></ul>
 </section>
 
-<!-- Skupiny domškoláků na Facebooku – při aktualizaci obsahu nemazat -->
+<!-- Domškolácké FB skupiny na Facebooku – při aktualizaci obsahu nemazat -->
 <section class="groups" id="groups">
   <p class="lede2">Facebookové skupiny domškoláků podle krajů, u každé s počtem členů. Nechávám tu i tiché skupiny, někdy stačí, aby tam někdo napsal první.</p>
   <p class="meta">Stav k 5. 12. 2026 · 54 místních a 30 celostátních skupin · do soukromých je potřeba požádat o přijetí</p>
@@ -472,7 +472,7 @@ const WEEKS = [
  ]}
 ];
 
-// Skupiny domškoláků na Facebooku – ruční seznam, nedělní úkol „Kam vyrazit“ ho nepřepisuje.
+// Domškolácké FB skupiny na Facebooku – ruční seznam, nedělní úkol „Kam vyrazit“ ho nepřepisuje.
 // k kraj, o oblast, n název, u odkaz, c členů, v:1 veřejná (jinak soukromá)
 const GROUPS = [
  {k:"Praha",o:"Praha",n:"Domškoláci z Prahy",u:"https://www.facebook.com/groups/1913716408937684",c:2700},
@@ -722,7 +722,7 @@ document.getElementById("f-subj").addEventListener("click",e=>{const b=e.target.
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button"); if(b){view=b.dataset.v; try{localStorage.setItem("kam-view",view);}catch(e){} renderOnline(); window.scrollTo(0,0);}});
 document.getElementById("f-age").addEventListener("click",renderOnline);
 document.getElementById("free-only").addEventListener("click",renderOnline);
-// Záložka „Skupiny domškoláků“
+// Záložka „Domškolácké FB skupiny“
 const KRAJE=["Praha","Středočeský","Jihočeský","Plzeňský","Karlovarský","Ústecký","Liberecký","Královéhradecký","Pardubický","Vysočina","Jihomoravský","Olomoucký","Zlínský","Moravskoslezský","Celostátní"];
 let gk="vše";
 function gNum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0"); }
