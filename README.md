@@ -19,4 +19,4 @@ Nedělní úkol „Kam vyrazit“ takové položky při přepisu pole `WEEKS` za
 
 ## Skupiny domškoláků
 
-Záložka „Skupiny domškoláků“ čte pole `GROUPS` v `index.html` (facebookové skupiny podle krajů, počty členů a příspěvků za měsíc). Seznam je sestavený ručně k datu uvedenému nad ním; nedělní úkol „Kam vyrazit“ ho nepřepisuje a nesmí ho mazat.
+Záložka „Skupiny domškoláků“ čte pole `GROUPS` v `index.html` (facebookové skupiny podle krajů, počty členů). Seznam je sestavený ručně k datu uvedenému nad ním; nedělní úkol „Kam vyrazit“ ho nepřepisuje a nesmí ho mazat.
