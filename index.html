@@ -188,7 +188,7 @@ header{padding-top:72px}
 <!-- Domškolácké FB skupiny na Facebooku – při aktualizaci obsahu nemazat -->
 <section class="groups" id="groups">
   <p class="lede2">Facebookové skupiny domškoláků podle krajů, u každé s počtem členů. Nechávám tu i tiché skupiny, někdy stačí, aby tam někdo napsal první.</p>
-  <p class="meta">Stav k 5. 12. 2026 · 53 místních a 26 celostátních skupin · do soukromých je potřeba požádat o přijetí</p>
+  <p class="meta">Stav k 5. 12. 2026 · 54 místních a 26 celostátních skupin · do soukromých je potřeba požádat o přijetí</p>
   <div class="gfilter" id="g-filter" role="group" aria-label="Kraj"></div>
   <div id="groups-list"></div>
   <p class="report"><b>Pár slov ke správcům skupin.</b> Když jsem ten seznam dávala dohromady, všimla jsem si, že část skupin je veřejných. U veřejné skupiny vidí seznam členů i všechno, co se v ní píše, kdokoli na Facebooku, i když není členem. Přijde mi, že u domškoláků to stojí za rozmyšlení. Soukromou skupinu lidé dál najdou a můžou požádat o přijetí, jen dovnitř nevidí nikdo cizí. Přepíná se to v nastavení skupiny, v části Soukromí. Chybí tu vaše skupina, nebo ji tu naopak mít nechcete? <a href="https://docs.google.com/forms/d/e/1FAIpQLScYmnWc5ER7LDlcCFwQgwItCm6kAgFmJUB8CsoPkq3SlUa39A/viewform" target="_blank" rel="noopener">Napište mi přes krátký formulář</a> a doplním ji, nebo stáhnu.</p>
@@ -473,7 +473,7 @@ const WEEKS = [
 ];
 
 // Domškolácké FB skupiny na Facebooku – ruční seznam, nedělní úkol „Kam vyrazit“ ho nepřepisuje.
-// k kraj, o oblast, n název, u odkaz, c členů, v:1 veřejná (jinak soukromá)
+// k kraj, o oblast, n název, u odkaz, c členů, v:1 veřejná (jinak soukromá), w:1 skupina na WhatsAppu
 const GROUPS = [
  {k:"Praha",o:"Praha",n:"Domškoláci z Prahy",u:"https://www.facebook.com/groups/1913716408937684",c:2700},
  {k:"Praha",o:"Praha",n:"Setkávání domškoláků Praha",u:"https://www.facebook.com/groups/324876474754397",c:698},
@@ -489,6 +489,7 @@ const GROUPS = [
  {k:"Středočeský",o:"Neratovice",n:"Domškoláci a komunitní vzdělávání Neratovice a okolí",u:"https://www.facebook.com/groups/1673392690496606",c:36,v:1},
  {k:"Středočeský",o:"Kolín, Kutná Hora, Čáslav",n:"Domškoláci Kolín, Kutná Hora, Čáslav a okolí",u:"https://www.facebook.com/groups/2493191090734090",c:500},
  {k:"Středočeský",o:"Kladensko, Rakovnicko",n:"Domácí a komunitní vzdělávání - Kladensko a Rakovnicko",u:"https://www.facebook.com/groups/345079809263295",c:373},
+ {k:"Středočeský",o:"Slánsko",n:"Slánsko – skupina domškoláků na WhatsAppu",u:"https://chat.whatsapp.com/HToU6jVLKSS865zDnpCikp",w:1},
  {k:"Středočeský",o:"Dobříšsko",n:"Alternativní vzdělávání Dobříšsko",u:"https://www.facebook.com/groups/1064723837518064",c:440,v:1},
  {k:"Středočeský",o:"Praha-západ",n:"Domškoláci Praha Západ",u:"https://www.facebook.com/groups/domaciakomunitnivzdelavaniprahazapad",c:93},
  {k:"Jihočeský",o:"České Budějovice",n:"Domácí vzdělávání České Budějovice",u:"https://www.facebook.com/groups/1503626963199994",c:477,v:1},
@@ -725,9 +726,9 @@ function gMembers(n){ const m=n%100, j=n%10; return gNum(n)+" "+(n===1?"člen":(
 function renderGroups(){
   document.getElementById("g-filter").innerHTML=["vše",...KRAJE].map(k=>`<button class="chip" data-v="${k}" aria-pressed="${k===gk}">${k==="Celostátní"?"celostátní":k}</button>`).join("");
   document.getElementById("groups-list").innerHTML=KRAJE.filter(k=>gk==="vše"||k===gk).map(k=>{
-    const list=GROUPS.filter(g=>g.k===k).sort((a,b)=>b.c-a.c);
+    const list=GROUPS.filter(g=>g.k===k).sort((a,b)=>(b.c||0)-(a.c||0));
     const title=k==="Celostátní"?"Celostátní skupiny":(k==="Praha"||k==="Vysočina"?k:k+" kraj");
-    const body=list.length ? "<ul>"+list.map(g=>`<li><a href="${g.u}" target="_blank" rel="noopener">${g.n}</a><div class="facts">${g.o?`<span class="place">${g.o}</span>`:""}<span>${gMembers(g.c)}</span><span>${g.v?"veřejná":"soukromá"}</span></div></li>`).join("")+"</ul>"
+    const body=list.length ? "<ul>"+list.map(g=>`<li><a href="${g.u}" target="_blank" rel="noopener">${g.n}</a><div class="facts">${g.o?`<span class="place">${g.o}</span>`:""}${g.c?`<span>${gMembers(g.c)}</span>`:""}<span>${g.w?"WhatsApp":(g.v?"veřejná":"soukromá")}</span></div></li>`).join("")+"</ul>"
       : `<p class="none">Tady jsem zatím žádnou skupinu nenašla. Jestli o nějaké víte, napište mi přes formulář dole.</p>`;
     return `<section><h2>${title}</h2>${body}</section>`;
   }).join("");
