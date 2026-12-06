@@ -722,7 +722,7 @@ document.getElementById("free-only").addEventListener("click",renderOnline);
 const KRAJE=["Praha","Středočeský","Jihočeský","Plzeňský","Karlovarský","Ústecký","Liberecký","Královéhradecký","Pardubický","Vysočina","Jihomoravský","Olomoucký","Zlínský","Moravskoslezský","Celostátní"];
 let gk="vše";
 function gNum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0"); }
-function gMembers(n){ const m=n%100, j=n%10; return gNum(n)+" "+(n===1?"člen":(j>=2&&j<=4&&!(m>=12&&m<=14)?"členové":"členů")); }
+function gMembers(n){ return gNum(n)+" "+(n===1?"člen":(n>=2&&n<=4?"členové":"členů")); }
 function renderGroups(){
   document.getElementById("g-filter").innerHTML=["vše",...KRAJE].map(k=>`<button class="chip" data-v="${k}" aria-pressed="${k===gk}">${k==="Celostátní"?"celostátní":k}</button>`).join("");
   document.getElementById("groups-list").innerHTML=KRAJE.filter(k=>gk==="vše"||k===gk).map(k=>{
